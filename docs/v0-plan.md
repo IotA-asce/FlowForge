@@ -93,6 +93,11 @@ airspeed with the exact first-order response for the elapsed interval. Slope
 and stall duty are caller-supplied model parameters. Sensor models, noise,
 faults and sweep integration remain open.
 
+**Progress — 28 November 2026:** `devices/sim/pitot.py` computes deterministic
+differential pressure in pascals from simulated airspeed, density, a dimensionless
+Pitot factor, and a signed fixed offset. Noise, time-varying drift, device
+protocols and sweep integration remain open.
+
 ## M2 — Acquisition and storage
 
 **Build:** ring buffers, per-channel sequence/dropout accounting, time-window selection,
