@@ -98,6 +98,11 @@ differential pressure in pascals from simulated airspeed, density, a dimensionle
 Pitot factor, and a signed fixed offset. Noise, time-varying drift, device
 protocols and sweep integration remain open.
 
+**Progress — 30 November 2026:** `devices/sim/load_cell.py` inverts the documented
+force conversion using a supplied zero and nonzero slope, then quantizes to
+the nearest integer count (ties to even). It accepts signed force and either
+sensor polarity. Noise, drift and ADC saturation remain open.
+
 ## M2 — Acquisition and storage
 
 **Build:** ring buffers, per-channel sequence/dropout accounting, time-window selection,
