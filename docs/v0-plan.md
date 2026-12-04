@@ -103,6 +103,14 @@ force conversion using a supplied zero and nonzero slope, then quantizes to
 the nearest integer count (ties to even). It accepts signed force and either
 sensor polarity. Noise, drift and ADC saturation remain open.
 
+**Progress — 4 December 2026:** the load-cell model accepts an RMS white-noise
+standard deviation, seed, and sample index. A counter-based SplitMix64 mapping
+provides bounded uniform noise that is reproducible without mutable RNG state;
+zero noise preserves the previous deterministic conversion. The RMS parameter,
+stable sample vector, statistical spread, and invalid inputs are tested. 1/f
+drift, ADC saturation, the other sensor models, and integration into a complete
+`SimInstrument` remain open; this leaf model is not a full simulator.
+
 ## M2 — Acquisition and storage
 
 **Build:** ring buffers, per-channel sequence/dropout accounting, time-window selection,

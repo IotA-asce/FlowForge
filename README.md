@@ -67,16 +67,20 @@ timeline, steps to the next speed, and writes a self-contained run directory.
 
 The **M0 foundation** is implemented: immutable quantities, the five provenance
 labels, computed-origin propagation, uncertainty-aware formatting, edge units,
-application error types and explicit human/JSON logging sinks. This is
-not yet the simulator, instrument CLI, acquisition pipeline or hardware control.
+application error types and explicit human/JSON logging sinks. M1 has started:
+the virtual clock, constant-duty fan response, fixed-offset Pitot pressure, and
+deterministic load-cell conversion with replayable white noise are implemented.
+The complete simulator, instrument CLI, acquisition pipeline and hardware control
+are not yet available.
 
 Static import-direction checks enforce the documented layers, including indirect
 device dependencies from scientific layers. GitHub Actions runs locked tests,
 strict typing, lint, source/test formatting and package builds on Ubuntu with
 Python 3.11 and 3.13 for pushes and pull requests. See
-[software validation](docs/software-validation.md). Explicit config/display conversion helpers are now implemented in
+[software validation](docs/software-validation.md). Explicit config/display conversion helpers are implemented in
 [units](docs/units.md). Error/logging setup and its stream ownership contract are
-documented in [errors and logging](docs/errors-logging.md).
+documented in [errors and logging](docs/errors-logging.md). M1 progress and remaining
+simulator work are tracked in [the V0 plan](docs/v0-plan.md).
 
 ```bash
 uv sync --locked --python 3.11
