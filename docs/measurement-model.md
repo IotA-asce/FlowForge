@@ -128,6 +128,22 @@ Below ~4 m/s the offset term starts to dominate and, worse, the *force* signal i
 weakest — the two error sources compound. FlowForge will run below 4 m/s if asked, but emits a
 `LOW_SPEED_SNR` warning that lands in the summary.
 
+### 4.2 Simulated Pitot noise
+
+The M1 Pitot leaf can add configurable white noise to its ideal pressure and fixed offset:
+
+```text
+Δp_sim = ½·ρ·(v/k)² + offset_pa + ε_i
+ε_i ~ Uniform(−√3·σ_pa, +√3·σ_pa)
+```
+
+`σ_pa` is the RMS standard deviation in pascals. A seed and nonnegative sample index select a
+counter-based sample, so readings can be replayed without mutable PRNG state. A zero standard
+deviation (the default) preserves the ideal pressure-plus-offset result. Noise is not clipped at
+zero; at zero flow it can produce a negative reading. This configurable model is synthetic and
+has not been fitted to a physical SDP8xx probe. Offset drift, correlated noise, and calibrated
+noise parameters remain open.
+
 ---
 
 ## 5. Force measurement

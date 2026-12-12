@@ -111,6 +111,14 @@ stable sample vector, statistical spread, and invalid inputs are tested. 1/f
 drift, ADC saturation, the other sensor models, and integration into a complete
 `SimInstrument` remain open; this leaf model is not a full simulator.
 
+**Progress — 12 December 2026:** the Pitot leaf accepts optional RMS pressure
+noise indexed by seed and sample number. The counter-based generator is shared
+with the load-cell model, whose existing seeded sequence remains unchanged.
+Zero pressure noise preserves the previous pressure-plus-offset result. The
+synthetic noise value must be supplied by the caller; physical sensor
+characterization, time-varying offset drift, correlated noise, and full
+`SimInstrument` integration remain open.
+
 ## M2 — Acquisition and storage
 
 **Build:** ring buffers, per-channel sequence/dropout accounting, time-window selection,

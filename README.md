@@ -70,8 +70,9 @@ labels, computed-origin propagation, uncertainty-aware formatting, edge units,
 application error types and explicit human/JSON logging sinks. M1 has started:
 the virtual clock, constant-duty fan response, fixed-offset Pitot pressure, and
 deterministic load-cell conversion with replayable white noise are implemented.
-The complete simulator, instrument CLI, acquisition pipeline and hardware control
-are not yet available.
+The Pitot model also supports optional replayable pressure noise. The complete
+simulator, instrument CLI, acquisition pipeline and hardware control are not yet
+available.
 
 Static import-direction checks enforce the documented layers, including indirect
 device dependencies from scientific layers. GitHub Actions runs locked tests,

@@ -18,6 +18,47 @@ def test_zero_flow_preserves_signed_sensor_bias():
     assert pitot_pressure_pa(0.0, 1.2, offset_pa=-0.3) == -0.3
 
 
+def test_seeded_pressure_noise_replays_by_sample_index():
+    samples = [
+        pitot_pressure_pa(0.0, 1.2, noise_std_pa=6.0, seed=42, sample_index=index)
+        for index in range(8)
+    ]
+    replay = [
+        pitot_pressure_pa(0.0, 1.2, noise_std_pa=6.0, seed=42, sample_index=index)
+        for index in range(8)
+    ]
+
+    assert samples == replay
+    assert [round(value) for value in samples] == [5, -7, -5, -3, -10, 8, -6, 6]
+
+
+def test_pressure_noise_standard_deviation_is_rms():
+    values = [
+        pitot_pressure_pa(0.0, 1.2, noise_std_pa=2.5, seed=123, sample_index=index)
+        for index in range(10_000)
+    ]
+    mean = sum(values) / len(values)
+    variance = sum((value - mean) ** 2 for value in values) / len(values)
+
+    assert abs(mean) < 0.1
+    assert variance**0.5 == pytest.approx(2.5, rel=0.04)
+
+
+def test_zero_noise_preserves_the_legacy_pressure_equation():
+    expected = pitot_pressure_pa(10.0, 1.2, calibration_factor=1.25, offset_pa=1.5)
+    actual = pitot_pressure_pa(
+        10.0,
+        1.2,
+        calibration_factor=1.25,
+        offset_pa=1.5,
+        noise_std_pa=0.0,
+        seed=42,
+        sample_index=9,
+    )
+
+    assert actual == expected == pytest.approx(39.9)
+
+
 @pytest.mark.parametrize(
     "override",
     [
@@ -30,14 +71,34 @@ def test_zero_flow_preserves_signed_sensor_bias():
         {"air_density_kg_m3": float("inf")},
         {"calibration_factor": float("inf")},
         {"offset_pa": float("nan")},
+        {"noise_std_pa": float("nan")},
+        {"noise_std_pa": float("inf")},
+        {"noise_std_pa": -0.1},
     ],
 )
 def test_invalid_model_inputs_are_rejected(override):
     args = {"speed_m_s": 4.0, "air_density_kg_m3": 1.2}
-    with pytest.raises(ValueError, match="Pitot model inputs|speed must be nonnegative"):
+    with pytest.raises(
+        ValueError,
+        match="Pitot model inputs|speed must be nonnegative|noise standard deviation",
+    ):
         pitot_pressure_pa(**(args | override))
+
+
+def test_seed_and_sample_index_must_be_non_boolean_integers():
+    with pytest.raises(TypeError, match="Pitot seed must be an integer"):
+        pitot_pressure_pa(4.0, 1.2, seed=True)
+    with pytest.raises(TypeError, match="Pitot sample index must be an integer"):
+        pitot_pressure_pa(4.0, 1.2, sample_index=True)
+    with pytest.raises(ValueError, match="Pitot sample index must be nonnegative"):
+        pitot_pressure_pa(4.0, 1.2, sample_index=-1)
 
 
 def test_nonfinite_modeled_pressure_is_rejected():
     with pytest.raises(ValueError, match="modeled Pitot pressure must be finite"):
         pitot_pressure_pa(1e300, 1.2)
+
+
+def test_nonfinite_pressure_after_noise_is_rejected():
+    with pytest.raises(ValueError, match="modeled Pitot pressure must be finite"):
+        pitot_pressure_pa(0.0, 1.2, noise_std_pa=1.7e308, seed=0, sample_index=0)

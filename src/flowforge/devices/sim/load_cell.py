@@ -2,8 +2,7 @@
 
 import math
 
-_MASK_64 = (1 << 64) - 1
-_GOLDEN_RATIO_64 = 0x9E3779B97F4A7C15
+from .noise import _counter_white_noise
 
 
 def load_cell_counts(
@@ -45,12 +44,5 @@ def load_cell_counts(
 
 
 def _white_noise_counts(seed: int, sample_index: int, standard_deviation: float) -> float:
-    """Return counter-based bounded white noise without runtime PRNG dependencies."""
-    value = ((seed & _MASK_64) + (sample_index + 1) * _GOLDEN_RATIO_64) & _MASK_64
-    value = ((value ^ (value >> 30)) * 0xBF58476D1CE4E5B9) & _MASK_64
-    value = ((value ^ (value >> 27)) * 0x94D049BB133111EB) & _MASK_64
-    value ^= value >> 31
-
-    # Midpoints of the 2**53 equiprobable bins avoid ever reaching the endpoints.
-    unit_value = ((value >> 11) + 0.5) / (1 << 53)
-    return (unit_value - 0.5) * math.sqrt(12.0) * standard_deviation
+    """Return the load-cell unit's counter-based bounded white-noise sample."""
+    return _counter_white_noise(seed, sample_index, standard_deviation)
