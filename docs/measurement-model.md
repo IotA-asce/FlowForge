@@ -130,19 +130,21 @@ weakest — the two error sources compound. FlowForge will run below 4 m/s if as
 
 ### 4.2 Simulated Pitot noise
 
-The M1 Pitot leaf can add configurable white noise to its ideal pressure and fixed offset:
+The M1 Pitot leaf can add a signed linear offset drift and configurable white noise to its ideal pressure and fixed offset:
 
 ```text
-Δp_sim = ½·ρ·(v/k)² + offset_pa + ε_i
+Δp_sim = ½·ρ·(v/k)² + offset_pa + r_drift·t_elapsed + ε_i
 ε_i ~ Uniform(−√3·σ_pa, +√3·σ_pa)
 ```
 
-`σ_pa` is the RMS standard deviation in pascals. A seed and nonnegative sample index select a
-counter-based sample, so readings can be replayed without mutable PRNG state. A zero standard
-deviation (the default) preserves the ideal pressure-plus-offset result. Noise is not clipped at
-zero; at zero flow it can produce a negative reading. This configurable model is synthetic and
-has not been fitted to a physical SDP8xx probe. Offset drift, correlated noise, and calibrated
-noise parameters remain open.
+`r_drift` is `offset_drift_pa_per_s`, a signed caller-supplied rate in Pa/s; `t_elapsed` is the
+integer virtual elapsed time in microseconds converted to seconds. Both drift and noise default
+to zero, preserving the ideal pressure-plus-offset result. `σ_pa` is the RMS standard deviation
+in pascals. A seed and nonnegative sample index select a counter-based noise sample, so readings
+can be replayed without mutable PRNG state. Drift is a deterministic linear stress term, not a
+calibrated or correlated sensor model. Noise is not clipped at zero; at zero flow it can produce
+a negative reading. This configurable model is synthetic and has not been fitted to a physical
+SDP8xx probe; drift rates and noise parameters require future characterization.
 
 ---
 
