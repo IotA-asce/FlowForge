@@ -262,7 +262,7 @@ The plant model, shared by both:
 | Turbulence | Ornstein–Uhlenbeck process added to `v`, configurable intensity |
 | Drag | `F = ½ρv²·A·Cd(Re) + F_fixture(v)` with a configurable ground-truth `Cd` |
 | Load cell | force → counts via the *inverse* of a calibration record, + white noise + 1/f drift + quantisation |
-| Pitot | `Δp = ½ρv²/k²` + offset drift + noise |
+| Pitot | `Δp = ½ρv²/k²` + fixed offset + signed linear offset drift (`rate × virtual elapsed time`) + seeded noise |
 | Environment | slowly varying T, p, RH |
 | Faults | injectable: sample dropout, disconnect, stuck channel, saturation, NaN, late heartbeat |
 
