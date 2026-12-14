@@ -116,8 +116,15 @@ noise indexed by seed and sample number. The counter-based generator is shared
 with the load-cell model, whose existing seeded sequence remains unchanged.
 Zero pressure noise preserves the previous pressure-plus-offset result. The
 synthetic noise value must be supplied by the caller; physical sensor
-characterization, time-varying offset drift, correlated noise, and full
-`SimInstrument` integration remain open.
+characterization and correlated noise remain open; full `SimInstrument`
+integration is still incomplete.
+
+**Progress — 14 December 2026:** Pitot pressure accepts a signed linear offset
+drift rate in Pa/s and elapsed virtual time in integer microseconds. The drift
+term is `rate × elapsed_us / 1e6`; omitted/zero drift leaves the legacy equation
+unchanged. This deterministic linear stress model is not calibrated 1/f noise
+or an empirical sensor claim. Device protocols and full `SimInstrument`
+integration remain open.
 
 ## M2 — Acquisition and storage
 
