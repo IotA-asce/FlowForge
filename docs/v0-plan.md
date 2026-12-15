@@ -126,6 +126,14 @@ unchanged. This deterministic linear stress model is not calibrated 1/f noise
 or an empirical sensor claim. Device protocols and full `SimInstrument`
 integration remain open.
 
+**Progress — 15 December 2026:** `devices/interfaces.py` now defines the
+structural fan, force, Pitot, environment, optional angle and composite instrument
+contracts, plus immutable host-visible state/sample/device records. The interfaces
+preserve raw force counts, device timestamps, sequence numbers and status flags;
+they do not perform blocking reads or introduce a transport. Fake backends are
+checked structurally by mypy. `SimInstrument`, buffered acquisition and plant
+composition remain open.
+
 ## M2 — Acquisition and storage
 
 **Build:** ring buffers, per-channel sequence/dropout accounting, time-window selection,

@@ -193,37 +193,13 @@ Interfaces are `typing.Protocol` (structural), not inheritance hierarchies. A ba
 class that satisfies the protocol; there is no base class to inherit and no plugin framework.
 See [ADR-0007](adr/0007-device-abstraction-via-protocols.md).
 
-```python
-class FanController(Protocol):
-    def set_duty(self, duty: float) -> None: ...        # 0.0 – 1.0, clamped by firmware
-    def stop(self) -> None: ...                          # unconditional, always allowed
-    def state(self) -> FanState: ...                     # duty, tach_hz, armed, faulted
-
-class ForceSensor(Protocol):
-    channel: str                                         # e.g. "drag"
-    def tare(self, duration_s: float) -> TareResult: ...
-    def latest(self) -> ForceSample | None: ...          # counts + SI + status
-
-class AirspeedSensor(Protocol):
-    def latest(self) -> DifferentialPressureSample | None: ...
-
-class EnvironmentSensor(Protocol):
-    def latest(self) -> EnvironmentSample | None: ...
-
-class AngleController(Protocol):                         # declared in V0, implemented in V2
-    def set_angle(self, deg: float) -> None: ...
-    def angle(self) -> float: ...
-
-class Instrument(Protocol):                              # the composite a run engine holds
-    fan: FanController
-    forces: Mapping[str, ForceSensor]
-    airspeed: AirspeedSensor
-    environment: EnvironmentSensor
-    angle: AngleController | None
-    def connect(self) -> DeviceInfo: ...
-    def close(self) -> None: ...                         # must leave hardware safe
-    def heartbeat(self) -> None: ...
-```
+The executable signatures and immutable host-visible records live in
+[`flowforge.devices.interfaces`](../src/flowforge/devices/interfaces.py). They use
+structural `typing.Protocol` contracts: simulated and physical implementations do not inherit
+from a common base class. `latest()` returns `None` before the first buffered sample; reads do
+not wait for hardware. Force samples retain raw counts, while the Pitot channel exposes pressure
+in pascals so velocity is derived above the device layer. Status bits are preserved on every
+sample.
 
 Notes:
 

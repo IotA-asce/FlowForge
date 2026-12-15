@@ -269,6 +269,12 @@ The host sends `heartbeat` from a dedicated thread that does not share a lock wi
 experiment engine, so a stalled analysis step cannot starve the watchdog into a spurious abort
 — but a *hung host process* still trips it, which is exactly the intent.
 
+The in-process device boundary is defined separately by
+[`flowforge.devices.interfaces`](../src/flowforge/devices/interfaces.py). It represents buffered
+force, Pitot and environment samples and the instrument lifecycle without requiring a serial
+transport. The wire codec and transport remain a later milestone; these contracts do not imply
+that a simulator or physical backend is already available.
+
 ---
 
 ## 9. Clock synchronisation
