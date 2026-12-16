@@ -70,10 +70,11 @@ labels, computed-origin propagation, uncertainty-aware formatting, edge units,
 application error types and explicit human/JSON logging sinks. M1 has started:
 the virtual clock, constant-duty fan response, fixed-offset Pitot pressure, and
 deterministic load-cell conversion with replayable white noise are implemented.
-The Pitot model also supports optional replayable pressure noise. Structural device
-contracts and immutable sample/device records are now in place; the complete
-`SimInstrument`, acquisition pipeline, CLI and hardware control are not yet
-available.
+The Pitot model also supports optional replayable pressure noise. An initial
+`SimInstrument` now composes the clock, fan, Pitot, drag-force and ambient models
+behind the device contracts, with deterministic sample timing and observable
+dropout status. It retains only each channel's latest sample; acquisition buffers,
+the remaining plant physics/faults, CLI and hardware control are still open.
 
 Static import-direction checks enforce the documented layers, including indirect
 device dependencies from scientific layers. GitHub Actions runs locked tests,

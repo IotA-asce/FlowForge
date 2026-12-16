@@ -134,6 +134,17 @@ they do not perform blocking reads or introduce a transport. Fake backends are
 checked structurally by mypy. `SimInstrument`, buffered acquisition and plant
 composition remain open.
 
+**Progress — 16 December 2026:** `devices/sim/instrument.py` composes the current
+virtual clock, first-order fan response, constant-Cd/fixture-drag force model,
+Pitot offset/noise model and fixed configured ambient sample behind the existing
+`Instrument` contracts. Protocol sample periods drive exact virtual timestamps;
+seeded sensor readings replay, and configured sample dropouts repeat the previous
+sample with `STALE` while leaving a sequence gap. The adapter retains only each
+channel's latest sample. OU turbulence, varying environment, load-cell drift and
+saturation, the other declared fault types, acquisition buffers and the complete
+600-second run-directory acceptance remain open. These settings are synthetic
+inputs, not calibrated or measured properties.
+
 ## M2 — Acquisition and storage
 
 **Build:** ring buffers, per-channel sequence/dropout accounting, time-window selection,
