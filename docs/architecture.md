@@ -245,11 +245,13 @@ The plant model, shared by both:
 The first in-process composition is implemented in `devices/sim/instrument.py`.
 It uses the existing fan, Pitot and load-cell functions, a constant configured
 ambient sample, and explicit virtual sample periods. It currently retains only
-the latest value per channel and injects sample dropout; this is a partial M1
-integration, not the complete plant or acquisition pipeline. Synthetic outputs
-are not calibrated measurements. Its device identity and limit fields are test
-fixtures; the simulator does not implement firmware arming, duty ramp limiting,
-heartbeat watchdogs or hardware safety behavior.
+the latest value per channel and injects sample dropout plus explicit
+sample-indexed load-cell saturation at the positive 24-bit ADC rail with the
+protocol `SATURATED` status bit. This is a partial M1 integration, not the
+complete plant or acquisition pipeline. Synthetic outputs are not calibrated
+measurements. Its device identity and limit fields are test fixtures; the
+simulator does not implement firmware arming, duty ramp limiting, heartbeat
+watchdogs or hardware safety behavior.
 
 Everything is seeded. Same seed ⇒ byte-identical run directory (modulo the recorded wall-clock
 stamp). The headline acceptance test is: *configure ground-truth `Cd = 0.47`, run the standard

@@ -31,7 +31,9 @@ from .fan import fan_speed_after
 from .load_cell import load_cell_counts
 from .pitot import pitot_pressure_pa
 
+STATUS_SATURATED: Final = 1 << 0
 STATUS_STALE: Final = 1 << 1
+_LOAD_CELL_ADC_POSITIVE_RAIL: Final = (1 << 23) - 1
 _FORCE_PERIOD_US: Final = 12_500  # 80 Hz
 _PITOT_PERIOD_US: Final = 20_000  # 50 Hz
 _ENVIRONMENT_PERIOD_US: Final = 1_000_000  # 1 Hz
@@ -65,6 +67,7 @@ class SimInstrumentConfig:
     pitot_offset_drift_pa_per_s: float = 0.0
     pitot_noise_std_pa: float = 0.0
     load_cell_noise_std_counts: float = 0.0
+    load_cell_saturation_samples: frozenset[int] = frozenset()
     dropout_samples: frozenset[tuple[str, int]] = frozenset()
 
     def __post_init__(self) -> None:
@@ -111,6 +114,13 @@ class SimInstrumentConfig:
             raise TypeError("seed must be an integer")
         if not isinstance(self.dropout_samples, frozenset):
             raise TypeError("dropout_samples must be a frozenset of channel/index pairs")
+        if not isinstance(self.load_cell_saturation_samples, frozenset):
+            raise TypeError("load_cell_saturation_samples must be a frozenset of sample indexes")
+        for sample_index in self.load_cell_saturation_samples:
+            if type(sample_index) is not int:
+                raise TypeError("load-cell saturation sample indexes must be integers")
+            if sample_index < 0:
+                raise ValueError("load-cell saturation sample indexes must be nonnegative")
         for channel, sample_index in self.dropout_samples:
             if channel not in _CHANNELS:
                 raise ValueError(f"unsupported dropout channel: {channel}")
@@ -118,6 +128,13 @@ class SimInstrumentConfig:
                 raise TypeError("dropout sample indices must be integers")
             if sample_index < 0:
                 raise ValueError("dropout sample indices must be nonnegative")
+        dropped_force_samples = {
+            sample_index
+            for channel, sample_index in self.dropout_samples
+            if channel == "force.drag"
+        }
+        if self.load_cell_saturation_samples & dropped_force_samples:
+            raise ValueError("a load-cell sample cannot be both dropped and saturated")
 
 
 class _SimFan:
@@ -324,6 +341,14 @@ class SimInstrument:
                 self._force_sample = self._force_sample._replace(
                     status=self._force_sample.status | STATUS_STALE
                 )
+        elif sample_index in self.config.load_cell_saturation_samples:
+            self._force_sample = ForceSample(
+                time_us,
+                sequence,
+                _LOAD_CELL_ADC_POSITIVE_RAIL,
+                None,
+                STATUS_SATURATED,
+            )
         else:
             force_n = self._drag_force_n()
             counts = load_cell_counts(

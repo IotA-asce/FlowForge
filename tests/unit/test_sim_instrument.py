@@ -3,7 +3,12 @@ import math
 import pytest
 
 from flowforge.devices.interfaces import Instrument
-from flowforge.devices.sim.instrument import STATUS_STALE, SimInstrument, SimInstrumentConfig
+from flowforge.devices.sim.instrument import (
+    STATUS_SATURATED,
+    STATUS_STALE,
+    SimInstrument,
+    SimInstrumentConfig,
+)
 from flowforge.devices.sim.load_cell import load_cell_counts
 from flowforge.devices.sim.pitot import pitot_pressure_pa
 
@@ -121,6 +126,45 @@ def test_first_sample_dropout_is_visible_as_a_sequence_gap():
     assert sample.sequence == 2
 
 
+def test_selected_load_cell_samples_report_positive_adc_rail_as_saturated():
+    instrument, _ = connected(make_config(load_cell_saturation_samples=frozenset({1})))
+    initial = instrument.forces["drag"].latest()
+    assert initial is not None
+    assert initial.status == 0
+    assert initial.counts != (1 << 23) - 1
+
+    instrument.advance(12_500)
+    saturated = instrument.forces["drag"].latest()
+    assert saturated is not None
+    assert saturated.time_us == 12_500
+    assert saturated.sequence == 2
+    assert saturated.counts == (1 << 23) - 1
+    assert saturated.status == STATUS_SATURATED
+
+    pressure = instrument.airspeed.latest()
+    environment = instrument.environment.latest()
+    assert pressure is not None and pressure.status == 0
+    assert environment is not None and environment.status == 0
+
+    instrument.advance(12_500)
+    recovered = instrument.forces["drag"].latest()
+    assert recovered is not None
+    assert recovered.sequence == 3
+    assert recovered.status == 0
+
+
+def test_saturated_sample_indexes_replay_for_the_same_seed_and_schedule():
+    config = make_config(load_cell_saturation_samples=frozenset({2, 5}))
+    first, _ = connected(config)
+    second, _ = connected(config)
+
+    first.advance(62_500)
+    second.advance(62_500)
+
+    assert first.forces["drag"].latest() == second.forces["drag"].latest()
+    assert first.forces["drag"].latest().status == STATUS_SATURATED
+
+
 def test_tare_uses_a_virtual_force_window_and_advances_device_time():
     instrument, _ = connected()
     result = instrument.forces["drag"].tare(0.05)
@@ -150,6 +194,16 @@ def test_tare_rejects_window_without_a_scheduled_force_sample():
         ({"seed": True}, TypeError),
         ({"dropout_samples": frozenset({("unknown", 0)})}, ValueError),
         ({"dropout_samples": frozenset({("dp", -1)})}, ValueError),
+        ({"load_cell_saturation_samples": frozenset({-1})}, ValueError),
+        ({"load_cell_saturation_samples": frozenset({True})}, TypeError),
+        ({"load_cell_saturation_samples": frozenset({1.5})}, TypeError),
+        (
+            {
+                "load_cell_saturation_samples": frozenset({1}),
+                "dropout_samples": frozenset({("force.drag", 1)}),
+            },
+            ValueError,
+        ),
     ],
 )
 def test_invalid_configuration_is_rejected(override, error):

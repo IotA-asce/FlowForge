@@ -73,8 +73,10 @@ deterministic load-cell conversion with replayable white noise are implemented.
 The Pitot model also supports optional replayable pressure noise. An initial
 `SimInstrument` now composes the clock, fan, Pitot, drag-force and ambient models
 behind the device contracts, with deterministic sample timing and observable
-dropout status. It retains only each channel's latest sample; acquisition buffers,
-the remaining plant physics/faults, CLI and hardware control are still open.
+dropout status. Sample-indexed load-cell saturation injection also exposes the
+protocol `SATURATED` bit at the positive 24-bit ADC rail. It retains only each
+channel's latest sample; acquisition buffers, remaining plant physics/faults,
+CLI and hardware control are still open.
 
 Static import-direction checks enforce the documented layers, including indirect
 device dependencies from scientific layers. GitHub Actions runs locked tests,

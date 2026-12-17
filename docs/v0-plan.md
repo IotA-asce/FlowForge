@@ -145,6 +145,16 @@ saturation, the other declared fault types, acquisition buffers and the complete
 600-second run-directory acceptance remain open. These settings are synthetic
 inputs, not calibrated or measured properties.
 
+**Progress — 17 December 2026:** `SimInstrumentConfig.load_cell_saturation_samples`
+selects zero-based force sample indexes to inject at the positive 24-bit ADC
+rail (`8,388,607`) with protocol status bit 0 (`SATURATED`). The selected sample
+retains normal timestamp and sequence progression; other samples and channels
+remain unchanged. The fault is opt-in and deterministic. It supports tests for
+SR-10's saturation input but does not implement the host's `OVERLOAD` abort.
+This closes only the simulator injection slice; other M1 fault types, remaining
+plant terms, acquisition buffers and the complete run-directory acceptance remain
+open.
+
 ## M2 — Acquisition and storage
 
 **Build:** ring buffers, per-channel sequence/dropout accounting, time-window selection,
