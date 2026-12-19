@@ -207,6 +207,21 @@ Optionally the sweep can interleave a zero point between every speed step
 (`measurement.interleave_zero: true`). This costs time and buys a much better drift model; it
 is off by default in V0 and on for the validation experiment.
 
+#### Simulator-only linear zero drift
+
+`SimInstrumentConfig.load_cell_zero_drift_counts_per_s` adds an optional signed linear offset
+to the configured zero in the in-process simulator:
+
+```text
+zero_sim(t) = zero_counts + r_zero · t_elapsed
+counts_sim  = round_even(force_n · slope_counts_per_n + zero_sim(t) + ε_i)
+```
+
+`r_zero` is in counts/s and `t_elapsed` is virtual elapsed time since simulator start. The
+default rate is zero, preserving current output. This is a deterministic stress term; it is
+not a substitute for the V0 pre/post tare interpolation, a 1/f noise process, or measured
+thermal behavior. Do not interpret the configured rate as a physical sensor characterization.
+
 ### 5.4 Fixture (tare-body) drag
 
 The sting, the pivot shroud, and any exposed structure generate drag of the *same order as the

@@ -237,7 +237,7 @@ The plant model, shared by both:
 | Duty→speed | affine above a stall duty: `v_ss = max(0, a·(d − d₀))`, from a fitted curve |
 | Turbulence | Ornstein–Uhlenbeck process added to `v`, configurable intensity |
 | Drag | `F = ½ρv²·A·Cd(Re) + F_fixture(v)` with a configurable ground-truth `Cd` |
-| Load cell | force → counts via the *inverse* of a calibration record, + white noise + 1/f drift + quantisation |
+| Load cell | force → counts via the *inverse* of a calibration record, + white noise + planned 1/f drift + quantisation |
 | Pitot | `Δp = ½ρv²/k²` + fixed offset + signed linear offset drift (`rate × virtual elapsed time`) + seeded noise |
 | Environment | slowly varying T, p, RH |
 | Faults | injectable: sample dropout, disconnect, stuck channel, saturation, NaN, late heartbeat |
@@ -252,6 +252,10 @@ complete plant or acquisition pipeline. Synthetic outputs are not calibrated
 measurements. Its device identity and limit fields are test fixtures; the
 simulator does not implement firmware arming, duty ramp limiting, heartbeat
 watchdogs or hardware safety behavior.
+
+The simulator also offers an opt-in signed linear load-cell zero drift rate in counts/s,
+evaluated against elapsed virtual time. It is a deterministic stress input, not the full
+model's planned 1/f or thermal behavior.
 
 Everything is seeded. Same seed ⇒ byte-identical run directory (modulo the recorded wall-clock
 stamp). The headline acceptance test is: *configure ground-truth `Cd = 0.47`, run the standard

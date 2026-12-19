@@ -99,6 +99,46 @@ def test_same_seed_and_schedule_replay_identical_samples():
         assert first.environment.latest() == second.environment.latest()
 
 
+@pytest.mark.parametrize(("drift", "expected"), [(2.0, 102), (-1.0, 99)])
+def test_load_cell_zero_drift_uses_elapsed_virtual_time_from_instrument_start(drift, expected):
+    config = make_config(
+        fixture_drag_n=0.0,
+        ground_truth_cd=0.0,
+        load_cell_slope_counts_per_n=1.0,
+        load_cell_zero_counts=100.0,
+        load_cell_zero_drift_counts_per_s=drift,
+        load_cell_noise_std_counts=0.0,
+    )
+    instrument = SimInstrument(config, start_us=10_000_000)
+    instrument.connect()
+
+    initial = instrument.forces["drag"].latest()
+    assert initial is not None
+    assert initial.time_us == 10_000_000
+    assert initial.counts == 100
+
+    instrument.advance(1_000_000)
+    final = instrument.forces["drag"].latest()
+    assert final is not None
+    assert final.time_us == 11_000_000
+    assert final.sequence == 81
+    assert final.counts == expected
+    assert final.status == 0
+
+
+def test_load_cell_zero_drift_replays_from_virtual_schedule():
+    config = make_config(load_cell_zero_drift_counts_per_s=0.75)
+    first = SimInstrument(config, start_us=2_000_000)
+    second = SimInstrument(config, start_us=2_000_000)
+    first.connect()
+    second.connect()
+
+    first.advance(987_500)
+    second.advance(987_500)
+
+    assert first.forces["drag"].latest() == second.forces["drag"].latest()
+
+
 def test_dropout_repeats_last_sample_as_stale_and_exposes_sequence_gap():
     instrument, _ = connected(make_config(dropout_samples=frozenset({("dp", 1)})))
     initial = instrument.airspeed.latest()
@@ -190,6 +230,8 @@ def test_tare_rejects_window_without_a_scheduled_force_sample():
         ({"fan_stall_duty": 1.1}, ValueError),
         ({"air_density_kg_m3": 0.0}, ValueError),
         ({"ground_truth_cd": -0.1}, ValueError),
+        ({"load_cell_zero_drift_counts_per_s": float("nan")}, ValueError),
+        ({"load_cell_zero_drift_counts_per_s": float("inf")}, ValueError),
         ({"load_cell_slope_counts_per_n": 0.0}, ValueError),
         ({"seed": True}, TypeError),
         ({"dropout_samples": frozenset({("unknown", 0)})}, ValueError),

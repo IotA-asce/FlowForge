@@ -67,6 +67,7 @@ class SimInstrumentConfig:
     pitot_offset_drift_pa_per_s: float = 0.0
     pitot_noise_std_pa: float = 0.0
     load_cell_noise_std_counts: float = 0.0
+    load_cell_zero_drift_counts_per_s: float = 0.0
     load_cell_saturation_samples: frozenset[int] = frozenset()
     dropout_samples: frozenset[tuple[str, int]] = frozenset()
 
@@ -89,6 +90,7 @@ class SimInstrumentConfig:
             self.pitot_offset_drift_pa_per_s,
             self.pitot_noise_std_pa,
             self.load_cell_noise_std_counts,
+            self.load_cell_zero_drift_counts_per_s,
         )
         if not all(math.isfinite(value) for value in finite_values):
             raise ValueError("simulator configuration values must be finite")
@@ -351,10 +353,15 @@ class SimInstrument:
             )
         else:
             force_n = self._drag_force_n()
+            elapsed_s = (time_us - self._start_us) / 1_000_000
+            zero_counts = (
+                self.config.load_cell_zero_counts
+                + self.config.load_cell_zero_drift_counts_per_s * elapsed_s
+            )
             counts = load_cell_counts(
                 force_n,
                 slope_counts_per_n=self.config.load_cell_slope_counts_per_n,
-                zero_counts=self.config.load_cell_zero_counts,
+                zero_counts=zero_counts,
                 noise_std_counts=self.config.load_cell_noise_std_counts,
                 seed=self.config.seed,
                 sample_index=sample_index,
