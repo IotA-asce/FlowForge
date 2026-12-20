@@ -155,6 +155,13 @@ This closes only the simulator injection slice; other M1 fault types, remaining
 plant terms, acquisition buffers and the complete run-directory acceptance remain
 open.
 
+**Progress — 19 December 2026:** `SimInstrumentConfig.load_cell_zero_drift_counts_per_s`
+adds an optional signed linear offset drift in counts/s, based on virtual elapsed
+time from instrument start. Zero preserves the existing load-cell conversion.
+This deterministic stress input is not the planned 1/f or thermal sensor model.
+Other M1 fault types, remaining plant terms, acquisition buffers and the complete
+run-directory acceptance remain open.
+
 ## M2 — Acquisition and storage
 
 **Build:** ring buffers, per-channel sequence/dropout accounting, time-window selection,
